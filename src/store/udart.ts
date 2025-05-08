@@ -1,5 +1,5 @@
 import { defineStore } from "pinia"
-import { Log, portConfig } from "../types/udart"
+import { Log, PortConfig } from "../types/udart"
 import { ExchangeEnum, LogFromEnum } from "../enums/udart"
 import udartTools from "../utils/udartTools"
 
@@ -7,7 +7,7 @@ import udartTools from "../utils/udartTools"
 
 export const useUdartStore = defineStore('udart', {
   state: ():{
-    curPort:portConfig,
+    curPort:PortConfig,
     logs:Log[]
   } => {
     return {

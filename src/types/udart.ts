@@ -1,6 +1,6 @@
 import { ExchangeEnum, LogFromEnum } from "../enums/udart"
 
-type portConfig = {
+type PortConfig = {
   path: string,
   baud: number,
   isOpen: boolean,
@@ -21,6 +21,6 @@ type Log = {
   from:LogFromEnum
 }
 export type{
-  portConfig,
+  PortConfig,
   Log
 }

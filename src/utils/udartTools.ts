@@ -1,5 +1,12 @@
 import { ExchangeEnum } from "../enums/udart";
-
+function str2ab(str:string){
+  const ab = new ArrayBuffer(str.length);
+  const u8Arr = new Uint8Array(ab);
+  for(let i = 0; i < u8Arr.length; i ++){
+    u8Arr[i] = str.charCodeAt(i);
+  }
+  return ab;
+}
 function ab2str(ab:ArrayBuffer){
   if(!ab) return "";
   let str = "";
@@ -28,6 +35,7 @@ function parse(data:ArrayBuffer,exchangeType:ExchangeEnum){
   }
 }
 export default{
+  str2ab,
   ab2hex,
   ab2str,
   parse

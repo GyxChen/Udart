@@ -1,0 +1,79 @@
+import { IpcRendererEvent } from "electron";
+import { PortConfig } from "../types/udart";
+
+class PortManager {
+  //单实例类,私有static表示只能再类方法调用
+  private static instance:PortManager|null = null;
+
+  private portConfig:PortConfig|null = null;
+  //回传数据的订阅者
+  private dataSubscribes:{
+    cb:Function,
+    context:any
+  }[] = [];
+  constructor(portConfig:PortConfig){
+    this.portConfig = portConfig;
+  }
+
+  /**
+   * 订阅消息
+   * @param cb 回调函数
+   * @param context 回调函数上下文
+   */
+  public onDataReceive(cb:Function,context:any){
+    if(!PortManager.instance) throw new Error("未实例化");
+    PortManager.instance.offDataReceive(context);//做限制 , 一个环境只能绑定一个监听
+    PortManager.instance.dataSubscribes.push({cb,context});
+  }
+  /** 
+   * 取消订阅消息
+   * @param context 回调函数上下文
+   */
+  public offDataReceive(context:any){
+    if(!PortManager.instance) throw new Error("未实例化");
+    PortManager.instance.dataSubscribes = PortManager.instance.dataSubscribes.filter(item=>{
+      return item.context != context;
+    })
+  }
+
+  /**
+   * 打开串口,同时开始监听数据
+   * @returns Promise
+   */
+  public openPort(){
+    if(!PortManager.instance) throw new Error("未实例化");
+    return window.ipcRenderer.invoke("openPort",JSON.stringify(PortManager.instance.portConfig))
+      .then(()=>{
+        //打开数据监听
+        window.ipcRenderer.on("portReceiveData",(e,params)=>{
+          PortManager.instance?.dataSubscribes.forEach(item=>item.cb(params));
+        });
+      })
+  }
+  /**
+   * 关闭串口
+   * @returns 
+   */
+  public closePort(){
+    if(!PortManager.instance) throw new Error("未实例化");
+    window.ipcRenderer.removeAllListeners("portReceiveData");
+    return window.ipcRenderer.invoke("closePort");
+  }
+
+  public write(data:ArrayBuffer){
+    return window.ipcRenderer.invoke("portWriteData",new Uint8Array(data));
+  }
+
+  public static getInstance(portConfig?:PortConfig):PortManager{
+    if(!PortManager.instance){
+      if(!portConfig){
+        throw new Error("portManger未实例化");
+      }
+      PortManager.instance = new PortManager(portConfig);
+    }
+    return PortManager.instance;
+  }
+}
+export {
+  PortManager
+}

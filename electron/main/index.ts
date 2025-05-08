@@ -122,6 +122,37 @@ ipcMain.handle('open-win', (_, arg) => {
 
 // henc
 let port:SerialPort = null;
+
+//接收消息的debounce时间控制
+let debounceTimer = null;
+let receiveData:ArrayBuffer|null = null;
+function listenData(data:ArrayBuffer) {
+  //添加arraybuffer数据
+  const push = (target:ArrayBuffer,nab:ArrayBuffer)=>{
+    if(target == null) return nab;
+    const len = target.byteLength + nab.byteLength;
+    const ab = new ArrayBuffer(len);
+    const arrNew = new Uint8Array(ab);
+    const arrTarget = new Uint8Array(target);
+    const arrNab = new Uint8Array(nab);
+    for(let i = 0; i < arrNew.length; i ++){
+      const j = i - arrTarget.length;
+      if(j >= 0) arrNew[i] = arrNab[j];
+      else arrNew[i] = arrTarget[i]
+    }
+    return ab;
+  }
+  receiveData = push(receiveData,data);
+  //定时发送数据
+  if(debounceTimer){
+    clearTimeout(debounceTimer);
+  }
+  debounceTimer = setTimeout(() => {
+    console.log(1)
+    win && win.webContents.send("portReceiveData",receiveData)
+    receiveData = null;
+  }, 10);
+}
 ipcMain.handle('refreshPorts',async ()=>{
   return SerialPort.list();
 })
@@ -144,26 +175,6 @@ ipcMain.handle('closePort',async (e,config)=>{
 ipcMain.handle('openPort',async (e,config)=>{
   config = JSON.parse(config)
   port = new SerialPort({path:config.path,  baudRate: config.baud ,autoOpen:false});
-
-  //添加arraybuffer数据
-  const push = (target:ArrayBuffer,nab:ArrayBuffer)=>{
-    if(target == null) return nab;
-    const len = target.byteLength + nab.byteLength;
-    const ab = new ArrayBuffer(len);
-    const arrNew = new Uint8Array(ab);
-    const arrTarget = new Uint8Array(target);
-    const arrNab = new Uint8Array(nab);
-    for(let i = 0; i < arrNew.length; i ++){
-      const j = i - arrTarget.length;
-      if(j >= 0) arrNew[i] = arrNab[j];
-      else arrNew[i] = arrTarget[i]
-    }
-    return ab;
-  }
-
-  //接收消息的debounce时间控制
-  let debounceTimer = null;
-  let receiveData:ArrayBuffer|null = null;
   port['openSync'] = function(){
     return new Promise((r,j)=>{
       this.open(function (err) {
@@ -172,20 +183,13 @@ ipcMain.handle('openPort',async (e,config)=>{
           j(err);
           return;
         }
-        port.on('data', (data) => {
-          receiveData = push(receiveData,data);
-          //定时发送数据
-          if(debounceTimer){
-            clearTimeout(debounceTimer);
-          }
-          debounceTimer = setTimeout(() => {
-            win && win.webContents.send("portReceiveData",receiveData)
-            receiveData = null;
-          }, 10);
-        });
+        port.on('data', listenData);
         r(true);
       })
     })
   }.bind(port);
   await (port as any).openSync();
+})
+ipcMain.handle('portWriteData',async (e,data)=>{
+  port.write(data);
 })

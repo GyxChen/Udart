@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { storeToRefs } from 'pinia';
+import { onBeforeMount } from 'vue';
 import BottomBar from './components/BottomBar.vue';
-import { useUdartStore } from './store/udart';
 import LogBox from './components/LogBox.vue';
-const udartStore = useUdartStore();
-const {curPort} = storeToRefs(udartStore);
+import { PortManager } from './class/PortManager';
+import { useUdartStore } from './store/udart';
+
+onBeforeMount(()=>{
+  //初始化PortManager单例
+  PortManager.getInstance(useUdartStore().curPort);
+})
 </script>
 <template>
   <div class="main-container">

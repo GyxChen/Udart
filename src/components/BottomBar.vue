@@ -1,31 +1,23 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 import { RefreshRight } from '@element-plus/icons-vue'
 import message from "../utils/message";
-import { portConfig } from "../types/udart";
 import { useUdartStore } from "../store/udart";
 import { storeToRefs } from "pinia";
-import { LogFromEnum } from "../enums/udart";
+import { ExchangeEnum, LogFromEnum } from "../enums/udart";
+import { PortManager } from "../class/PortManager";
+import udartTools from "../utils/udartTools";
 type IPort = {
   friendlyName: string;
   path: string;
 };
 const ports = ref<IPort[]>();
+const inputValue = ref("");
 const udartStore = useUdartStore();
 const {curPort,logs} = storeToRefs(udartStore);
 onMounted(()=>{
   refresh();
 })
-//监听串口信息
-function listenData(){
-  window.ipcRenderer.on("portReceiveData",(e,params)=>{
-    udartStore.pushLog({
-      data: params,
-      exchangeType: curPort.value.receviceType,
-      from: LogFromEnum.receive
-    });
-  });
-}
 //刷新串口信息
 function refresh() {
   window.ipcRenderer.invoke("refreshPorts").then((ps) => {
@@ -35,22 +27,48 @@ function refresh() {
 //打开串口
 function open(){
   curPort.value.isOpening = true;
-  window.ipcRenderer.invoke("openPort",JSON.stringify(curPort.value)).then(()=>{
+  PortManager.getInstance().openPort().then(()=>{
     curPort.value.isOpen = true;
-    listenData();//打开成功
   }).catch(()=>{
     message.error("串口打开失败");
   }).finally(()=>{
     curPort.value.isOpening = false;
   })
+  
+}
+function listenData(data:ArrayBuffer){
+  udartStore.pushLog({
+      data: data,
+      exchangeType: curPort.value.receviceType,
+      from: LogFromEnum.receive
+    });
 }
 //关闭串口
 function close(){
-  window.ipcRenderer.invoke("closePort").then(()=>{
+  PortManager.getInstance().closePort().then(()=>{
     curPort.value.isOpen = false;
   }).catch(()=>{
     message.error("串口关闭失败")
   })
+}
+function onCheckboxChange(key:string,e:Object){
+  switch(key){
+    case "receiveType":curPort.value.receviceType = e ? ExchangeEnum.hex : ExchangeEnum.string;break;
+    case "sendType":curPort.value.sendType = e ? ExchangeEnum.hex : ExchangeEnum.string;break;
+  }
+}
+onMounted(()=>{
+  PortManager.getInstance().onDataReceive(listenData,"BottomBar"); //Vue3没有上下文,用组件名代替
+});
+onBeforeUnmount(()=>{
+  PortManager.getInstance().offDataReceive("BottomBar");
+});
+function sendData(){
+  if(curPort.value.sendType == ExchangeEnum.string){
+    PortManager.getInstance().write(udartTools.str2ab(inputValue.value)).catch((e)=>console.log(e))
+  }else if(curPort.value.sendType == ExchangeEnum.hex){
+    //
+  }
 }
 </script>
 
@@ -90,11 +108,20 @@ function close(){
       <el-button type="danger" v-show="curPort.isOpen" @click="close">关闭</el-button>
       <el-button type="info" @click="()=>logs=[]">清空日志</el-button>
       <div class="checks">
-        <el-checkbox v-model="checked1" label="接收HEX" size="large" />
-        <el-checkbox v-model="checked1" label="发送HEX" size="large" />
+        <el-checkbox @change="(e:boolean)=>onCheckboxChange('receiveType',e)" label="接收HEX" size="large" />
+        <el-checkbox @change="(e:boolean)=>onCheckboxChange('sendType',e)" label="发送HEX" size="large" />
       </div>
     </div>
-
+    <div class="row">
+      <el-input
+        v-model="inputValue"
+        style="width: 240px"
+        :rows="2"
+        type="textarea"
+        placeholder="Please input"
+      />
+    </div>
+    <el-button type="primary" @click="sendData">发送</el-button>
   </div>
 </template>
 
