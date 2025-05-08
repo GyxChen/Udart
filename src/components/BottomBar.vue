@@ -89,6 +89,10 @@ function close(){
       <el-button v-show="!curPort.isOpen" @click="open" :loading="curPort.isOpening" type="primary">打开</el-button>
       <el-button type="danger" v-show="curPort.isOpen" @click="close">关闭</el-button>
       <el-button type="info" @click="()=>logs=[]">清空日志</el-button>
+      <div class="checks">
+        <el-checkbox v-model="checked1" label="接收HEX" size="large" />
+        <el-checkbox v-model="checked1" label="发送HEX" size="large" />
+      </div>
     </div>
 
   </div>
@@ -116,5 +120,8 @@ function close(){
   &:hover{
     background-color: #efefef;
   }
+}
+.checks{
+  display: flex;
 }
 </style>
