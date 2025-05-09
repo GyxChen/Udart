@@ -1,5 +1,16 @@
-import { IpcRendererEvent } from "electron";
 import { PortConfig } from "../types/udart";
+import { LogFromEnum } from "../enums/udart";
+
+type dataPackage =  {
+  /**
+   * 消息内容
+   */
+  data:ArrayBuffer,
+  /**
+   * 消息来源
+   */
+  from:LogFromEnum
+}
 
 class PortManager {
   //单实例类,私有static表示只能再类方法调用
@@ -16,11 +27,11 @@ class PortManager {
   }
 
   /**
-   * 订阅消息
+   * 订阅消息, 消息内容包括发送和接受
    * @param cb 回调函数
    * @param context 回调函数上下文
    */
-  public onDataReceive(cb:Function,context:any){
+  public onDataReceive(cb:(data:dataPackage)=>void,context:any){
     if(!PortManager.instance) throw new Error("未实例化");
     PortManager.instance.offDataReceive(context);//做限制 , 一个环境只能绑定一个监听
     PortManager.instance.dataSubscribes.push({cb,context});
@@ -46,9 +57,15 @@ class PortManager {
       .then(()=>{
         //打开数据监听
         window.ipcRenderer.on("portReceiveData",(e,params)=>{
-          PortManager.instance?.dataSubscribes.forEach(item=>item.cb(params));
+          PortManager.instance?.notify<dataPackage>({
+            from:LogFromEnum.receive,
+            data:params
+          })
         });
       })
+  }
+  private notify<T>(data:T){
+    PortManager.instance?.dataSubscribes.forEach(item=>item.cb(data));
   }
   /**
    * 关闭串口
@@ -61,6 +78,10 @@ class PortManager {
   }
 
   public write(data:ArrayBuffer){
+    PortManager.instance?.notify<dataPackage>({
+      from:LogFromEnum.send,
+      data:data
+    })
     return window.ipcRenderer.invoke("portWriteData",new Uint8Array(data));
   }
 
@@ -76,4 +97,7 @@ class PortManager {
 }
 export {
   PortManager
+}
+export type {
+  dataPackage
 }

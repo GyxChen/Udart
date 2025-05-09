@@ -2,7 +2,11 @@
   <div class="log-container" ref="scrollDiv">
     <div class="log" v-for="(log,index) in logs" :key="index">
       <div>
-        {{ log.time }}&nbsp;&nbsp;{{ log.from == LogFromEnum.send ? ">>>" : "<<<" }}
+        {{ log.time }}
+        <el-icon>
+          <Right v-if="LogFromEnum.send == log.from"/>
+          <Back v-else/>
+        </el-icon>
       </div>
       <div :style="`color:${log.type == ExchangeEnum.hex ? '#a6d727':'#c32672'}`">{{ log.msg }}</div>
     </div>

@@ -148,7 +148,6 @@ function listenData(data:ArrayBuffer) {
     clearTimeout(debounceTimer);
   }
   debounceTimer = setTimeout(() => {
-    console.log(1)
     win && win.webContents.send("portReceiveData",receiveData)
     receiveData = null;
   }, 10);

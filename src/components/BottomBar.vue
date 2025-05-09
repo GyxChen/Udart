@@ -5,7 +5,7 @@ import message from "../utils/message";
 import { useUdartStore } from "../store/udart";
 import { storeToRefs } from "pinia";
 import { ExchangeEnum, LogFromEnum } from "../enums/udart";
-import { PortManager } from "../class/PortManager";
+import { dataPackage, PortManager } from "../class/PortManager";
 import udartTools from "../utils/udartTools";
 type IPort = {
   friendlyName: string;
@@ -36,11 +36,11 @@ function open(){
   })
   
 }
-function listenData(data:ArrayBuffer){
+function listenData(pkg:dataPackage){
   udartStore.pushLog({
-      data: data,
+      data: pkg.data,
       exchangeType: curPort.value.receviceType,
-      from: LogFromEnum.receive
+      from: pkg.from
     });
 }
 //关闭串口
@@ -65,9 +65,11 @@ onBeforeUnmount(()=>{
 });
 function sendData(){
   if(curPort.value.sendType == ExchangeEnum.string){
-    PortManager.getInstance().write(udartTools.str2ab(inputValue.value)).catch((e)=>console.log(e))
+    PortManager.getInstance().write(udartTools.str2ab(inputValue.value)).catch((e)=>console.error(e));
   }else if(curPort.value.sendType == ExchangeEnum.hex){
-    //
+    const ab = udartTools.hexstr2ab(inputValue.value);
+    if(!ab) return;
+    PortManager.getInstance().write(ab).catch((e)=>console.error(e));
   }
 }
 </script>
@@ -108,20 +110,16 @@ function sendData(){
       <el-button type="danger" v-show="curPort.isOpen" @click="close">关闭</el-button>
       <el-button type="info" @click="()=>logs=[]">清空日志</el-button>
       <div class="checks">
-        <el-checkbox @change="(e:boolean)=>onCheckboxChange('receiveType',e)" label="接收HEX" size="large" />
-        <el-checkbox @change="(e:boolean)=>onCheckboxChange('sendType',e)" label="发送HEX" size="large" />
+        <el-checkbox @change="(e:boolean)=>onCheckboxChange('receiveType',e)" :checked="curPort.receviceType == ExchangeEnum.hex" label="接收HEX" size="large" />
+        <el-checkbox @change="(e:boolean)=>onCheckboxChange('sendType',e)" :checked="curPort.sendType == ExchangeEnum.hex" label="发送HEX" size="large" />
       </div>
     </div>
     <div class="row">
-      <el-input
-        v-model="inputValue"
-        style="width: 240px"
-        :rows="2"
-        type="textarea"
-        placeholder="Please input"
-      />
+      <div class="input">
+        <el-input v-model="inputValue" :rows="2" type="textarea" placeholder="请输入" resize="none"/>
+      </div>
+      <el-button style="height: 100%;" type="default" @click="sendData">发送</el-button>
     </div>
-    <el-button type="primary" @click="sendData">发送</el-button>
   </div>
 </template>
 
@@ -136,6 +134,12 @@ function sendData(){
   display: flex;
   align-items: center;
   gap: 10px;
+  &:nth-child(n+2){
+    margin-top: 10px;
+  }
+  .input{
+    width: 100%;
+  }
 }
 .port-list-item{
   cursor: pointer;
@@ -149,6 +153,9 @@ function sendData(){
   }
 }
 .checks{
-  display: flex;
+  margin-left:10px;
+  .el-checkbox{
+    margin-right:10px;
+  }
 }
 </style>

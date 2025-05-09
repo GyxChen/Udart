@@ -1,9 +1,21 @@
 import { ExchangeEnum } from "../enums/udart";
+import message from "./message";
 function str2ab(str:string){
   const ab = new ArrayBuffer(str.length);
   const u8Arr = new Uint8Array(ab);
   for(let i = 0; i < u8Arr.length; i ++){
     u8Arr[i] = str.charCodeAt(i);
+  }
+  return ab;
+}
+function hexstr2ab(str:string){
+  str = str.trim().replace(' ','');
+  if(!/(?=^)[A-Za-z0-9]+(?<=$)/.test(str)) return message.error("发送失败,内容非法!");
+  if(str.length % 2) return message.error("hex每个字节应有两位,注意检查!");
+  const ab = new ArrayBuffer(str.length / 2);
+  const u8Arr = new Uint8Array(ab);
+  for(let i = 0; i < u8Arr.length; i ++){
+    u8Arr[i] = parseInt(`${str[i * 2] + str[i * 2 + 1]}`,16);
   }
   return ab;
 }
@@ -36,6 +48,7 @@ function parse(data:ArrayBuffer,exchangeType:ExchangeEnum){
 }
 export default{
   str2ab,
+  hexstr2ab,
   ab2hex,
   ab2str,
   parse

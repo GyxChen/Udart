@@ -1,0 +1,40 @@
+<template>
+  <div class="container">
+    <el-menu
+      :default-active="navIdx"
+      class="el-menu-demo"
+      mode="horizontal"
+      @select="navChange"
+    >
+
+      <el-menu-item :index="index+''" v-for="(name,index) in navList">{{ name }}</el-menu-item>
+    </el-menu>
+    <div class="body">
+      <ScriptSandBox></ScriptSandBox>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import ScriptSandBox from './ScriptSandBox.vue';
+
+const navList = ref([
+ "快捷发送","脚本", 
+]);
+const navIdx = ref("0");
+function navChange(key:string) {
+  navIdx.value = key
+}
+</script>
+
+<style scoped lang="scss">
+.container{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  .body{
+    flex:1;
+  }
+}
+</style>

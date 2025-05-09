@@ -4,6 +4,7 @@ import BottomBar from './components/BottomBar.vue';
 import LogBox from './components/LogBox.vue';
 import { PortManager } from './class/PortManager';
 import { useUdartStore } from './store/udart';
+import RightBody from './components/RightBody/RightBody.vue';
 
 onBeforeMount(()=>{
   //初始化PortManager单例
@@ -21,7 +22,7 @@ onBeforeMount(()=>{
       </div>
     </div>
     <div class="right">
-
+      <RightBody></RightBody>
     </div>
   </div>
 </template>
@@ -32,30 +33,29 @@ onBeforeMount(()=>{
   width: 1200px;
   display: flex;
   .left{
+    background-color: #fff;
     width: 70%;
     height: 100%;
     display: flex;
-    flex-direction: column;
-    border:2px solid #efefef;
-    border-radius: 10px;
+    flex-direction: column;  
+    border:2px solid #ababab;
     .console{
-      height: 70%;
+      height: 80%;
       width: 100%;
       overflow: hidden;
     }
     .botton-bar{
-      height: 30%;
+      flex:1;
       width: calc(100% - 20px);
       padding: 10px;
-      border-top:2px solid #efefef;
-      border-radius: 10px;
+      border-top:2px solid #ababab;
     }
   }
   .right{
+    background-color: #fff;
     width: 30%;
     height: 100%;
-    border:2px solid #efefef;
-    border-radius: 10px;
+    border:2px solid #ababab;
     border-left: none;
     display: flex;
   }
