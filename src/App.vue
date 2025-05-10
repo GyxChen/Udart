@@ -5,10 +5,11 @@ import LogBox from './components/LogBox.vue';
 import { PortManager } from './class/PortManager';
 import { useUdartStore } from './store/udart';
 import RightBody from './components/RightBody/RightBody.vue';
+import { storeToRefs } from 'pinia';
 
 onBeforeMount(()=>{
-  //初始化PortManager单例
-  PortManager.getInstance(useUdartStore().curPort);
+  //初始化PortManager单例,这里将ref的value传入,使得portManager双向绑定Store中的curPort
+  PortManager.getInstance(storeToRefs(useUdartStore()).curPort.value);
 })
 </script>
 <template>

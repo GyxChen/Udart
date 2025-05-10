@@ -126,6 +126,10 @@ let port:SerialPort = null;
 //接收消息的debounce时间控制
 let debounceTimer = null;
 let receiveData:ArrayBuffer|null = null;
+/**
+ * 数据监听回调
+ * @param data 
+ */
 function listenData(data:ArrayBuffer) {
   //添加arraybuffer数据
   const push = (target:ArrayBuffer,nab:ArrayBuffer)=>{
@@ -152,6 +156,15 @@ function listenData(data:ArrayBuffer) {
     receiveData = null;
   }, 10);
 }
+/**
+ * 端口关闭回调
+ * @param e 
+ */
+function onPortClose(e:any){
+  console.log(e)
+  win.webContents.send("portClose")
+}
+
 ipcMain.handle('refreshPorts',async ()=>{
   return SerialPort.list();
 })
@@ -183,6 +196,7 @@ ipcMain.handle('openPort',async (e,config)=>{
           return;
         }
         port.on('data', listenData);
+        port.on('close',onPortClose);
         r(true);
       })
     })

@@ -1,3 +1,4 @@
+import { dataPackage } from "../class/PortManager"
 import { ExchangeEnum, LogFromEnum } from "../enums/udart"
 
 type PortConfig = {
@@ -20,7 +21,14 @@ type Log = {
    */
   from:LogFromEnum
 }
+
+type UdartApi = {
+  log:(...args:any)=>void,
+  write:(ab:ArrayBuffer)=>void,
+  dataReceive:(cb:(data:dataPackage)=>void)=>void
+}
 export type{
   PortConfig,
-  Log
+  Log,
+  UdartApi
 }

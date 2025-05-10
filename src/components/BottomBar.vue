@@ -106,8 +106,8 @@ function sendData(){
         </template>
       </el-dropdown>
 
-      <el-button v-show="!curPort.isOpen" @click="open" :loading="curPort.isOpening" type="primary">打开</el-button>
-      <el-button type="danger" v-show="curPort.isOpen" @click="close">关闭</el-button>
+      <el-button style="width: 80px;" v-show="!curPort.isOpen" @click="open" :loading="curPort.isOpening" type="primary">打开</el-button>
+      <el-button style="width: 80px;margin-left:0" type="danger" v-show="curPort.isOpen" @click="close">关闭</el-button>
       <el-button type="info" @click="()=>logs=[]">清空日志</el-button>
       <div class="checks">
         <el-checkbox @change="(e:boolean)=>onCheckboxChange('receiveType',e)" :checked="curPort.receviceType == ExchangeEnum.hex" label="接收HEX" size="large" />
@@ -133,7 +133,7 @@ function sendData(){
 .row{
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 5px;
   &:nth-child(n+2){
     margin-top: 10px;
   }

@@ -24,6 +24,9 @@ class PortManager {
   }[] = [];
   constructor(portConfig:PortConfig){
     this.portConfig = portConfig;
+    setTimeout(() => {
+      console.log(this.portConfig)
+    }, 5000);
   }
 
   /**
@@ -62,6 +65,11 @@ class PortManager {
             data:params
           })
         });
+        //监听端口是否被关闭
+        window.ipcRenderer.on("portClose",()=>{
+          if(!PortManager.instance || !PortManager.instance.portConfig) return;
+          PortManager.instance.portConfig.isOpen = false;
+        })
       })
   }
   private notify<T>(data:T){
@@ -74,6 +82,7 @@ class PortManager {
   public closePort(){
     if(!PortManager.instance) throw new Error("未实例化");
     window.ipcRenderer.removeAllListeners("portReceiveData");
+    window.ipcRenderer.removeAllListeners("portClose");
     return window.ipcRenderer.invoke("closePort");
   }
 

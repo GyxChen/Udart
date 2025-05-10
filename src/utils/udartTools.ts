@@ -24,7 +24,7 @@ function ab2str(ab:ArrayBuffer){
   let str = "";
   const u8Arr = new Uint8Array(ab);
   for(let i = 0; i < u8Arr.length; i ++){
-    str += str.charCodeAt(u8Arr[i]);
+    str += String.fromCharCode(u8Arr[i]);
   }
   return str;
 }
