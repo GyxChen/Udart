@@ -36,32 +36,24 @@
       >
     </div>
     <div class="content">
-      <div v-if="scirptInfo.isRunning" class="logbox">
-        <div class="log" v-for="(log, index) in logs">{{ log }}</div>
-      </div>
-      <el-input
-          v-else
-          v-model="scirptInfo.content"
-          style="width: 100%"
-          autosize
-          type="textarea"
-          disabled
-        />
+      <TextBox v-if="scirptInfo.isRunning" :isAutoWrap="true" :text="logs"></TextBox>
+      <TextBox v-else :text="scirptInfo.contentSplited"></TextBox>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, watch } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { PortManager } from "../../class/PortManager";
 import { SandBox } from "../../class/SandBox";
 import message from "../../utils/message";
-
+import TextBox from "../TextBox.vue";
 const dir = "./scripts";
 
 const scirptInfo = ref({
   name: "",
   content: "",
+  contentSplited:[],//文本分割成行的数据
   isRunning: false,
 });
 
@@ -91,7 +83,7 @@ function readFile() {
   window.ipcRenderer
     .invoke("readFile", `${dir}/${scirptInfo.value.name}`)
     .then((data) => {
-      console.log(data);
+      scirptInfo.value.contentSplited = data.split(/\r?\n/);
       scirptInfo.value.content = data;
     })
     .catch(() => {
@@ -117,6 +109,9 @@ function stop() {
 onMounted(() => {
   getFiles();
 });
+onBeforeUnmount(()=>{
+  stop();
+});
 watch(
   () => scirptInfo.value.name,
   () => {
@@ -139,6 +134,7 @@ watch(
   .content {
     height: 100%;
     overflow-y: scroll;
+    background-color: #f3f3f3;
     .script {
 
     }
@@ -151,9 +147,6 @@ watch(
         padding: 5px;
         width: 100%;
         display: flex;
-        &:nth-child(2n + 1) {
-          background-color: #efefef;
-        }
       }
     }
   }

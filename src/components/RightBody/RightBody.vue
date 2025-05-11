@@ -12,7 +12,7 @@
     </el-menu>
     </div>
     <div class="body">
-      <ScriptSandBox></ScriptSandBox>
+      <ScriptSandBox v-if="navIdx == '1'"></ScriptSandBox>
     </div>
   </div>
 </template>
