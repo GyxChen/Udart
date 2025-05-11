@@ -57,6 +57,20 @@ function onCheckboxChange(key:string,e:Object){
     case "sendType":curPort.value.sendType = e ? ExchangeEnum.hex : ExchangeEnum.string;break;
   }
 }
+function onCurPortChange(path:string){
+  if(curPort.value.isOpen) return message.warn("port已打开,无法更改");
+  curPort.value.path = path;
+}
+/**
+ * 切换baud
+ * @param baud baud参数
+ */
+function onBaudChange(baud:number){
+  curPort.value.baud = baud;
+  if(curPort.value.isOpen) {
+    PortManager.getInstance().updateBaud(baud);
+  }
+}
 onMounted(()=>{
   PortManager.getInstance().onDataReceive(listenData,"BottomBar"); //Vue3没有上下文,用组件名代替
 });
@@ -83,7 +97,7 @@ function sendData(){
         {{ curPort.path || '请选择' }}
         <template #dropdown>
           <el-dropdown-menu>
-            <div class="port-list-item" v-for="item in ports" :key="item.path" @click="() => curPort.path = item.path">
+            <div class="port-list-item" v-for="item in ports" :key="item.path" @click="() => onCurPortChange(item.path)">
               {{ item.friendlyName }}
             </div>
           </el-dropdown-menu>
@@ -96,10 +110,10 @@ function sendData(){
         {{ curPort.baud || '请选择' }}
         <template #dropdown>
           <el-dropdown-menu>
-            <div class="port-list-item" @click="()=>curPort.baud = 9600">
+            <div class="port-list-item" @click="()=>onBaudChange(9600)">
               {{ 9600 }}
             </div>
-            <div class="port-list-item" @click="()=>curPort.baud = 115200">
+            <div class="port-list-item" @click="()=>onBaudChange(115200)">
               {{ 115200 }}
             </div>
           </el-dropdown-menu>

@@ -30,7 +30,8 @@ class SandBox{
       write:(ab)=>this.config?.portManager.write(ab),
       dataReceive:(cb:(data:dataPackage)=>void)=>{
         this.config?.portManager.onDataReceive(cb,this.sandboxId);
-      }
+      },
+      updateBaud:this.config.portManager.updateBaud
     }
     //@ts-ignore
     window['udartApi'] = api;

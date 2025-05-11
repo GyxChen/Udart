@@ -166,7 +166,19 @@ function onPortClose(e:any){
   console.log(e)
   win.webContents.send("portClose")
 }
-
+ipcMain.handle('updateBaud',(e,baudRate)=>{
+  return new Promise((r,j)=>{
+    port.update({
+      baudRate
+    },(err)=>{
+      if(err){
+        j(err);
+      }else{
+        r(true);
+      }
+    })
+  })
+})
 ipcMain.handle('refreshPorts',async ()=>{
   return SerialPort.list();
 })
@@ -214,6 +226,13 @@ ipcMain.handle('portWriteData',async (e,data)=>{
  * 获取路径下文件名
  */
 ipcMain.handle('readDir',async (e,path)=>{
+  if(!fs.existsSync(path)){
+    try {
+      fs.mkdirSync(path, { recursive: true });
+    } catch (error) {
+      return Promise.reject("路径创建失败");
+    }
+  }
   return new Promise((r,j)=>{
     return fs.readdir(path,(err,files)=>{
     if(err) j(err);

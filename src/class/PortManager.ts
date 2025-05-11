@@ -85,13 +85,26 @@ class PortManager {
     window.ipcRenderer.removeAllListeners("portClose");
     return window.ipcRenderer.invoke("closePort");
   }
-
+  
+  /**
+   * 数据写入串口
+   * @param data 
+   * @returns 
+   */
   public write(data:ArrayBuffer){
     PortManager.instance?.notify<dataPackage>({
       from:LogFromEnum.send,
       data:data
     })
     return window.ipcRenderer.invoke("portWriteData",new Uint8Array(data));
+  }
+
+  public updateBaud(baud:number){
+    if(!PortManager.instance) throw new Error("未实例化");
+    return window.ipcRenderer.invoke("updateBaud",baud).then(()=>{
+      if(!PortManager.instance) throw new Error("未实例化");
+      PortManager.instance.portConfig!.baud = baud;
+    })
   }
 
   public static getInstance(portConfig?:PortConfig):PortManager{

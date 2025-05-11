@@ -26,6 +26,7 @@ type UdartApi = {
   log:(...args:any)=>void,
   write:(ab:ArrayBuffer)=>void,
   dataReceive:(cb:(data:dataPackage)=>void)=>void
+  updateBaud:(baud:number)=>void,
 }
 export type{
   PortConfig,
