@@ -14,10 +14,12 @@ type SandBoxConfig = {
   portManager:PortManager,
 }
 class SandBox{
+  public sandboxId:Symbol|null = null;
   public config:SandBoxConfig|null = null;
   private iframe:HTMLIFrameElement|null  = null;
   constructor(config:SandBoxConfig){
     this.config = config;
+    this.sandboxId = Symbol();
     //创建文档片段
     this.iframe = document.createElement('iframe');
     this.iframe.style.display = "none";
@@ -27,7 +29,7 @@ class SandBox{
       log:config.Log,
       write:(ab)=>this.config?.portManager.write(ab),
       dataReceive:(cb:(data:dataPackage)=>void)=>{
-        this.config?.portManager.onDataReceive(cb,this);
+        this.config?.portManager.onDataReceive(cb,this.sandboxId);
       }
     }
     //@ts-ignore
@@ -36,7 +38,11 @@ class SandBox{
   public run(code:string){
     code = `
       const api = window.parent.udartApi;
-      ${code}
+      try{
+        ${code}
+      }catch(err){
+        api.log(err)
+      }
     `
     try {
       (this.iframe?.contentWindow as any).eval(code);
@@ -52,7 +58,7 @@ class SandBox{
     //删除文档碎片
     this.iframe?.remove();
     //清空监听
-    this.config?.portManager.offDataReceive(this);
+    this.config?.portManager.offDataReceive(this.sandboxId);
     //清空api
     //@ts-ignore
     delete(window.udartApi);

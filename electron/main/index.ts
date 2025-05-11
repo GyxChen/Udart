@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import os from 'node:os'
 import { SerialPort } from 'serialport'
+import fs from 'fs'
 
 const require = createRequire(import.meta.url)
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -121,6 +122,7 @@ ipcMain.handle('open-win', (_, arg) => {
 })
 
 // henc
+// ######################################################################## 端口 #########################################
 let port:SerialPort = null;
 
 //接收消息的debounce时间控制
@@ -205,4 +207,28 @@ ipcMain.handle('openPort',async (e,config)=>{
 })
 ipcMain.handle('portWriteData',async (e,data)=>{
   port.write(data);
+})
+// ################################################################################### 文件系统 ###########################
+
+/**
+ * 获取路径下文件名
+ */
+ipcMain.handle('readDir',async (e,path)=>{
+  return new Promise((r,j)=>{
+    return fs.readdir(path,(err,files)=>{
+    if(err) j(err);
+    r(files);
+  })
+  })
+})
+
+ipcMain.handle('readFile',async (e,path)=>{
+  return new Promise((r,j)=>{
+    fs.readFile(path, 'utf8', (err, data) => {
+        if (err) {
+          j(err);
+        }
+        r(data);
+    });
+  })
 })

@@ -9,7 +9,7 @@ function str2ab(str:string){
   return ab;
 }
 function hexstr2ab(str:string){
-  str = str.trim().replace(' ','');
+  str = str.trim().replaceAll(' ','');
   if(!/(?=^)[A-Za-z0-9]+(?<=$)/.test(str)) return message.error("发送失败,内容非法!");
   if(str.length % 2) return message.error("hex每个字节应有两位,注意检查!");
   const ab = new ArrayBuffer(str.length / 2);
