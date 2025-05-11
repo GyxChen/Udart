@@ -29,6 +29,9 @@ onBeforeMount(()=>{
 </template>
 
 <style scoped lang="scss">
+div{
+  box-sizing: border-box;
+}
 .main-container{
   height: 800px;
   width: 1200px;
