@@ -133,8 +133,7 @@ watch(
   }
   .content {
     height: 100%;
-    overflow-y: scroll;
-    background-color: #f3f3f3;
+    min-height: 0px;
     .script {
 
     }

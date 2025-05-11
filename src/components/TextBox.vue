@@ -2,7 +2,7 @@
   <div class="tb-container">
     <div class="line" v-for="(line,index) in text" :key="index">
       <div class="index" style="margin-right:5px;">{{ index+1 }}</div>
-      <div :class="`line-${isAutoWrap?'prewrap':'pre'}`">{{ line }}</div>
+      <div :class="`${isAutoWrap?'line-wrap':'line-pre'}`">{{ line }}</div>
     </div>
   </div>
 </template>
@@ -15,6 +15,10 @@ const { text = [] ,isAutoWrap=false} = defineProps<{ text: string[],isAutoWrap?:
 .tb-container{
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background-color: #f3f3f3;
+  overflow: scroll;
   .line{
     .index{
       width: 20px;
@@ -22,11 +26,11 @@ const { text = [] ,isAutoWrap=false} = defineProps<{ text: string[],isAutoWrap?:
       color: #ababab;
       user-select: none;
     }
+    .line-wrap{
+      word-break: break-all;
+    }
     .line-pre{
       white-space: pre;
-    }
-    .line-prewrap{
-      white-space: pre-wrap;
     }
     display: flex;
     text-align: start;
