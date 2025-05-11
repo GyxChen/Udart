@@ -103,7 +103,6 @@ async function exec() {
 function stop() {
   sandBox.value?.stop();
   scirptInfo.value.isRunning = false;
-  console.warn(PortManager.getInstance());
 }
 
 onMounted(() => {
@@ -134,9 +133,6 @@ watch(
   .content {
     height: 100%;
     min-height: 0px;
-    .script {
-
-    }
     .logbox {
       flex: 1;
       padding: 10px;

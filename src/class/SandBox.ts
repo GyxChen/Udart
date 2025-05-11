@@ -38,6 +38,7 @@ class SandBox{
   public run(code:string){
     code = `
       const api = window.parent.udartApi;
+      window.onerror = (e)=>api.log(e);
       try{
         ${code}
       }catch(err){

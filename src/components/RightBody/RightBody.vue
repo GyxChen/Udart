@@ -12,14 +12,14 @@
     </el-menu>
     </div>
     <div class="body">
-      <ScriptSandBox v-if="navIdx == '1'"></ScriptSandBox>
+      <ScriptRunner v-if="navIdx == '1'"></ScriptRunner>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import ScriptSandBox from './ScriptSandBox.vue';
+import ScriptRunner from './ScriptRunner.vue';
 
 const navList = ref([
  "快捷发送","脚本", 
