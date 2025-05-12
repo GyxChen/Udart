@@ -163,7 +163,6 @@ function listenData(data:ArrayBuffer) {
  * @param e 
  */
 function onPortClose(e:any){
-  console.log(e)
   win.webContents.send("portClose")
 }
 ipcMain.handle('updateBaud',(e,baudRate)=>{

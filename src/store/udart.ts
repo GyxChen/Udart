@@ -17,7 +17,7 @@ export const useUdartStore = defineStore('udart', {
         isOpen: false,
         isOpening: false,
         sendType: ExchangeEnum.hex,
-        receviceType: ExchangeEnum.hex
+        receiveType: ExchangeEnum.hex
       },
       logs:[]
     }

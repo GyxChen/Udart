@@ -28,7 +28,7 @@ function ab2str(ab:ArrayBuffer){
   }
   return str;
 }
-function ab2hex(ab:ArrayBuffer){
+function ab2HexString(ab:ArrayBuffer){
   if(!ab) return "";
   let str = "";
   const u8Arr = new Uint8Array(ab);
@@ -37,9 +37,18 @@ function ab2hex(ab:ArrayBuffer){
   }
   return str;
 }
+function ab2HexArr(ab:ArrayBuffer){
+  if(!ab) return [];
+  let hexArray = [];
+  const u8Arr = new Uint8Array(ab);
+  for(let i = 0; i < u8Arr.length; i ++){
+    hexArray.push(u8Arr[i]);
+  }
+  return hexArray;
+}
 function parse(data:ArrayBuffer,exchangeType:ExchangeEnum){
   if(ExchangeEnum.hex == exchangeType){
-    return ab2hex(data);
+    return ab2HexString(data);
   }else if(ExchangeEnum.string == exchangeType){
     return ab2str(data);
   }else {
@@ -49,7 +58,8 @@ function parse(data:ArrayBuffer,exchangeType:ExchangeEnum){
 export default{
   str2ab,
   hexstr2ab,
-  ab2hex,
+  ab2HexString,
+  ab2HexArr,
   ab2str,
   parse
 }

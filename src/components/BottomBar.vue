@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RefreshRight } from '@element-plus/icons-vue'
 import message from "../utils/message";
 import { useUdartStore } from "../store/udart";
 import { storeToRefs } from "pinia";
 import { ExchangeEnum, LogFromEnum } from "../enums/udart";
-import { dataPackage, PortManager } from "../class/PortManager";
+import { DataPackage, PortManager } from "../class/PortManager";
 import udartTools from "../utils/udartTools";
 type IPort = {
   friendlyName: string;
@@ -15,6 +15,27 @@ const ports = ref<IPort[]>();
 const inputValue = ref("");
 const udartStore = useUdartStore();
 const {curPort,logs} = storeToRefs(udartStore);
+
+//这里写的啰嗦了一点,主要是为了解决el-checkbox的checked属性只能初始化时生效
+const isReceiveStr = ref(false);
+const isSendStr = ref(false);
+watch(isReceiveStr,(isReceiveStr)=>{
+  const newType = isReceiveStr ? ExchangeEnum.string : ExchangeEnum.hex; 
+  if(curPort.value.receiveType == newType) return;
+  curPort.value.receiveType = newType;
+})
+watch(isSendStr,(isSendStr)=>{
+  const newType = isSendStr ? ExchangeEnum.string : ExchangeEnum.hex; 
+  if(curPort.value.sendType == newType) return;
+  curPort.value.sendType = newType;
+})
+watch([()=>curPort.value.receiveType,()=>curPort.value.sendType],([receiveType,sendType])=>{
+  const _isReceiveStr = receiveType == ExchangeEnum.string;
+  const _isSendStr = sendType == ExchangeEnum.string;
+  console.log(receiveType,sendType)
+  if(isReceiveStr.value != _isReceiveStr) isReceiveStr.value = _isReceiveStr;
+  if(isSendStr.value != _isSendStr) isSendStr.value = _isSendStr;
+})
 onMounted(()=>{
   refresh();
 })
@@ -36,10 +57,10 @@ function open(){
   })
   
 }
-function listenData(pkg:dataPackage){
+function listenData(pkg:DataPackage){
   udartStore.pushLog({
       data: pkg.data,
-      exchangeType: curPort.value.receviceType,
+      exchangeType: curPort.value.receiveType,
       from: pkg.from
     });
 }
@@ -50,12 +71,6 @@ function close(){
   }).catch(()=>{
     message.error("串口关闭失败")
   })
-}
-function onCheckboxChange(key:string,e:Object){
-  switch(key){
-    case "receiveType":curPort.value.receviceType = e ? ExchangeEnum.hex : ExchangeEnum.string;break;
-    case "sendType":curPort.value.sendType = e ? ExchangeEnum.hex : ExchangeEnum.string;break;
-  }
 }
 function onCurPortChange(path:string){
   if(curPort.value.isOpen) return message.warn("port已打开,无法更改");
@@ -124,8 +139,8 @@ function sendData(){
       <el-button style="width: 80px;margin-left:0" type="danger" v-show="curPort.isOpen" @click="close">关闭</el-button>
       <el-button type="info" @click="()=>logs=[]">清空日志</el-button>
       <div class="checks">
-        <el-checkbox @change="(e:boolean)=>onCheckboxChange('receiveType',e)" :checked="curPort.receviceType == ExchangeEnum.hex" label="接收HEX" size="large" />
-        <el-checkbox @change="(e:boolean)=>onCheckboxChange('sendType',e)" :checked="curPort.sendType == ExchangeEnum.hex" label="发送HEX" size="large" />
+        <el-checkbox v-model="isReceiveStr" label="接收HEX" size="large" />
+        <el-checkbox v-model="isSendStr" label="发送HEX" size="large" />
       </div>
     </div>
     <div class="row">

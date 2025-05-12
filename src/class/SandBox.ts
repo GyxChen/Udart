@@ -1,6 +1,8 @@
+import { ExchangeEnum } from "../enums/udart";
 import { UdartApi } from "../types/udart";
 import message from "../utils/message";
-import { dataPackage, PortManager } from "./PortManager"
+import udartTools from "../utils/udartTools";
+import { DataPackage, PortManager } from "./PortManager"
 
 /**
  * 承担哪些功能?
@@ -26,12 +28,17 @@ class SandBox{
     document.body.append(this.iframe);
     //创建主窗口和文档片段的共享对象
     const api:UdartApi = {
-      log:config.Log,
-      write:(ab)=>this.config?.portManager.write(ab),
-      dataReceive:(cb:(data:dataPackage)=>void)=>{
-        this.config?.portManager.onDataReceive(cb,this.sandboxId);
+      log: config.Log,
+      write: (ab) => this.config?.portManager.write(ab),
+      dataReceive: (cb: (data: DataPackage) => void) => {
+        this.config?.portManager.onDataReceive(cb, this.sandboxId);
       },
-      updateBaud:this.config.portManager.updateBaud
+      updateBaud: this.config.portManager.updateBaud,
+      setTerminalDataType: this.config.portManager.setTerminalDataType,
+      setReceiveInterceptor:this.config.portManager.SetrReceiveInterceptor,
+      str2ab:udartTools.str2ab,
+      ab2str:udartTools.ab2str,
+      ab2HexArr:udartTools.ab2HexArr,
     }
     //@ts-ignore
     window['udartApi'] = api;
@@ -61,6 +68,7 @@ class SandBox{
     this.iframe?.remove();
     //清空监听
     this.config?.portManager.offDataReceive(this.sandboxId);
+    this.config?.portManager.removeReceiveInterceptor();
     //清空api
     //@ts-ignore
     delete(window.udartApi);
