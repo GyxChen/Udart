@@ -26,14 +26,31 @@ class SandBox{
     this.iframe = document.createElement('iframe');
     this.iframe.style.display = "none";
     document.body.append(this.iframe);
-    //创建主窗口和文档片段的共享对象
+    const safeCall = (fn:Function)=>{
+      return (data:any)=>{
+        try {
+          return fn(data);
+        } catch (error) {
+          this.config?.Log(error);
+        }
+      }
+    }
+    //初始化接口 !!!注意: 能够注册回调的方法,需要包装trycatch
     const api:UdartApi = {
       log: config.Log,
       write: (ab) => this.config?.portManager.write(ab),
       dataReceive: (cb: (data: DataPackage) => void) => {
-        this.config?.portManager.onDataReceive(cb, this.sandboxId);
+        cb = safeCall(cb);
+        try {
+          this.config?.portManager.onDataReceive(cb, this.sandboxId);
+        } catch (error) {
+          api.log(error)
+        }
       },
-      updateBaud: this.config.portManager.updateBaud,
+      updateBaud: (baud:number)=>{
+        this.config?.Log("切换baud",baud);
+        this.config?.portManager.updateBaud(baud);
+      },
       setTerminalDataType: this.config.portManager.setTerminalDataType,
       setReceiveInterceptor:this.config.portManager.SetrReceiveInterceptor,
       str2ab:udartTools.str2ab,

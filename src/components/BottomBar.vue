@@ -139,8 +139,8 @@ function sendData(){
       <el-button style="width: 80px;margin-left:0" type="danger" v-show="curPort.isOpen" @click="close">关闭</el-button>
       <el-button type="info" @click="()=>logs=[]">清空日志</el-button>
       <div class="checks">
-        <el-checkbox v-model="isReceiveStr" label="接收HEX" size="large" />
-        <el-checkbox v-model="isSendStr" label="发送HEX" size="large" />
+        <el-checkbox v-model="isReceiveStr" label="接收字符" size="large" />
+        <el-checkbox v-model="isSendStr" label="发送字符" size="large" />
       </div>
     </div>
     <div class="row">

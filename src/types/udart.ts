@@ -41,7 +41,8 @@ type UdartApi = {
   setReceiveInterceptor:(fun:(pkg:DataPackage)=>DataPackage)=>void,
   str2ab:(str:string)=>ArrayBuffer,
   ab2str:(ab:ArrayBuffer)=>string,
-  ab2HexArr:(ab:ArrayBuffer)=>number[]
+  ab2HexArr:(ab:ArrayBuffer)=>number[],
+  [propName:string]:any,
 }
 export type{
   PortConfig,
