@@ -46,7 +46,10 @@ const indexHtml = path.join(RENDERER_DIST, 'index.html')
 
 async function createWindow() {
   win = new BrowserWindow({
-    title: 'Main window',
+    title: 'udart',
+    height:800,
+    width:1200,
+    useContentSize:true,
     icon: path.join(process.env.VITE_PUBLIC, 'favicon.ico'),
     webPreferences: {
       preload,
@@ -62,7 +65,7 @@ async function createWindow() {
   if (VITE_DEV_SERVER_URL) { // #298
     win.loadURL(VITE_DEV_SERVER_URL)
     // Open devTool if the app is not packaged
-    win.webContents.openDevTools() //devtool
+    // win.webContents.openDevTools() //devtool
   } else {
     win.loadFile(indexHtml)
   }
@@ -239,7 +242,9 @@ ipcMain.handle('readDir',async (e,path)=>{
   })
   })
 })
-
+/**
+ * 文件读取
+ */
 ipcMain.handle('readFile',async (e,path)=>{
   return new Promise((r,j)=>{
     fs.readFile(path, 'utf8', (err, data) => {
@@ -249,4 +254,16 @@ ipcMain.handle('readFile',async (e,path)=>{
         r(data);
     });
   })
+});
+/**
+ * 打开脚本文件夹
+ */
+ipcMain.handle('openFileExplorer',async (e,path)=>{
+  shell.openPath(`${app.getAppPath()}\\${path}`);
+});
+/**
+ * 打开脚本文件
+ */
+ipcMain.handle('openScriptFile',async (e,path)=>{
+  return shell.openExternal(`${app.getAppPath()}\\${path}`)
 })

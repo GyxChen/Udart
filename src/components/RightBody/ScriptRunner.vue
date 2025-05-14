@@ -25,6 +25,8 @@
       >
     </div>
     <div class="row">
+      <el-button circle :icon="FolderOpened" @click="openScriptFolder" />
+      <el-button circle :icon="Edit" @click="openScirptFile" />
       <el-button
         style="margin-left: 10px"
         @click="() => (logs = [])"
@@ -48,6 +50,7 @@ import { PortManager } from "../../class/PortManager";
 import { SandBox } from "../../class/SandBox";
 import message from "../../utils/message";
 import TextBox from "../TextBox.vue";
+import { FolderOpened,Edit } from '@element-plus/icons-vue'
 const dir = "./scripts";
 
 const scirptInfo = ref({
@@ -60,11 +63,24 @@ const scirptInfo = ref({
 const options = ref<{ value: string; label: string }[]>([]);
 const logs = ref<string[]>([]);
 const sandBox = ref<SandBox>();
-
+function openScirptFile(){
+  if(!scirptInfo.value.name) return message.warn("未选择脚本文件");
+  console.log(`scripts\\\\${scirptInfo.value.name}`)
+  window.ipcRenderer.invoke("openScriptFile",`scripts\\${scirptInfo.value.name}`);
+}
+function openScriptFolder(){
+  window.ipcRenderer.invoke("openFileExplorer",'scripts');
+}
+/**
+ * 刷新文件夹信息,刷新选中文本信息
+ */
 function refresh() {
   getFiles();
   readFile();
 }
+/**
+ * 获取所有脚本
+ */
 function getFiles() {
   window.ipcRenderer
     .invoke("readDir", dir)
@@ -77,7 +93,9 @@ function getFiles() {
       message.error("路径打开失败");
     });
 }
-
+/**
+ * 读取文件
+ */
 function readFile() {
   if (!scirptInfo.value.name) return;
   window.ipcRenderer

@@ -33,8 +33,11 @@ div{
   box-sizing: border-box;
 }
 .main-container{
-  height: 800px;
-  width: 1200px;
+  // height: 800px;
+  // width: 1200px;
+  $border-size:1px;
+  height: 100vh;
+  width: 100vw;
   display: flex;
   .left{
     background-color: #fff;
@@ -42,24 +45,24 @@ div{
     height: 100%;
     display: flex;
     flex-direction: column;  
-    border:2px solid #ababab;
+    border:$border-size solid #ababab;
     .console{
       height: 80%;
       width: 100%;
       overflow: hidden;
+      border-bottom:$border-size solid #ababab;
     }
     .botton-bar{
       flex:1;
       width: calc(100% - 20px);
       padding: 10px;
-      border-top:2px solid #ababab;
     }
   }
   .right{
     background-color: #fff;
     width: 30%;
     height: 100%;
-    border:2px solid #ababab;
+    border:$border-size solid #ababab;
     border-left: none;
     display: flex;
   }

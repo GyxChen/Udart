@@ -106,7 +106,7 @@ function sendData(){
 <template>
   <div class="container">
     <!-- 第一行 -->
-    <div class="row">
+    <div class="row flexwrap">
       <div>端口列表:</div>
       <el-dropdown size="large" split-button type="default">
         {{ curPort.path || '请选择' }}
@@ -169,6 +169,9 @@ function sendData(){
   .input{
     width: 100%;
   }
+}
+.flexwrap{
+  flex-wrap: wrap;
 }
 .port-list-item{
   cursor: pointer;

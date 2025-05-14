@@ -1,5 +1,6 @@
 import { PortConfig } from "../types/udart";
 import { ExchangeEnum, LogFromEnum } from "../enums/udart";
+import message from "../utils/message";
 
 type DataPackage =  {
   /**
@@ -102,6 +103,10 @@ class PortManager {
    * @returns 
    */
   public write(data:ArrayBuffer){
+    if(!PortManager.instance?.portConfig?.isOpen) {
+      message.error("串口未打开");
+      throw new Error("串口未打开");
+    }
     PortManager.instance?.notify<DataPackage>({
       from:LogFromEnum.send,
       data:data
