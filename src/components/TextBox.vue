@@ -20,8 +20,13 @@ const { text = [] ,isAutoWrap=false} = defineProps<{ text: string[],isAutoWrap?:
   background-color: #f3f3f3;
   overflow: scroll;
   .line{
+    display: grid;
+    grid-template-columns: 40px auto;
+    align-items: start;
+    text-align: start;
+    gap:5px;
     .index{
-      width: 20px;
+      width: 40px;
       text-align: end;
       color: #ababab;
       user-select: none;
@@ -32,8 +37,6 @@ const { text = [] ,isAutoWrap=false} = defineProps<{ text: string[],isAutoWrap?:
     .line-pre{
       white-space: pre;
     }
-    display: flex;
-    text-align: start;
   }
 }
 </style>
