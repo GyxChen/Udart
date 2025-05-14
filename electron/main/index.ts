@@ -258,12 +258,21 @@ ipcMain.handle('readFile',async (e,path)=>{
 /**
  * 打开脚本文件夹
  */
-ipcMain.handle('openFileExplorer',async (e,path)=>{
-  shell.openPath(`${app.getAppPath()}\\${path}`);
+ipcMain.handle('openFileExplorer',async (e,p)=>{
+  let appPath = app.getAppPath();
+  if(appPath.includes('app.asar')){
+    appPath = path.join(appPath,"../../")
+  }
+  // const appPath = app.getAppPath().split("\\").slice(0,-2).join('\\');
+  shell.openPath(`${appPath}${p}`);
 });
 /**
  * 打开脚本文件
  */
-ipcMain.handle('openScriptFile',async (e,path)=>{
-  return shell.openExternal(`${app.getAppPath()}\\${path}`)
+ipcMain.handle('openScriptFile',async (e,p)=>{
+  let appPath = app.getAppPath();
+  if(appPath.includes('app.asar')){
+    appPath = path.join(appPath,"../../")
+  }
+  return shell.openExternal(`${appPath}${p}`)
 })
