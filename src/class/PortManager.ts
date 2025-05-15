@@ -80,6 +80,8 @@ class PortManager {
         window.ipcRenderer.on("portClose",()=>{
           if(!PortManager.instance || !PortManager.instance.portConfig) return;
           PortManager.instance.portConfig.isOpen = false;
+          window.ipcRenderer.removeAllListeners("portReceiveData");
+          window.ipcRenderer.removeAllListeners("portClose");
         })
       })
   }

@@ -273,6 +273,8 @@ ipcMain.handle('openScriptFile',async (e,p)=>{
   let appPath = app.getAppPath();
   if(appPath.includes('app.asar')){
     appPath = path.join(appPath,"../../")
+  }else{
+    appPath = appPath + "/";
   }
   return shell.openExternal(`${appPath}${p}`)
 })

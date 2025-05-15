@@ -25,17 +25,21 @@
       >
     </div>
     <div class="row">
-      <el-button circle :icon="FolderOpened" @click="openScriptFolder" />
-      <el-button circle :icon="Edit" @click="openScirptFile" />
-      <el-button
-        style="margin-left: 10px"
-        @click="() => (logs = [])"
-        type="warning"
-        >清空</el-button
-      >
-      <el-button style="margin-left: 10px" @click="refresh" type="primary"
-        >刷新</el-button
-      >
+      <el-tooltip content="打开脚本文件夹">
+        <el-button circle :icon="FolderOpened" @click="openScriptFolder" />
+      </el-tooltip>
+      <el-tooltip content="打开脚本编辑器">
+        <el-button circle :icon="Edit" @click="openScirptFile" />
+      </el-tooltip>
+      <el-tooltip content="刷新文件夹和当前脚本">
+        <el-button circle @click="refresh" icon="RefreshRight" />
+      </el-tooltip>
+      <el-tooltip content="清空日志">
+        <el-button circle @click="() => (logs = [])" :icon="Delete" />
+      </el-tooltip>
+      <el-tooltip content="刷新并重新执行">
+        <el-button circle @click="refreshAndRestart" :icon="Refresh" />
+      </el-tooltip>
     </div>
     <div class="content">
       <TextBox v-if="scirptInfo.isRunning" :isAutoWrap="true" :text="logs"></TextBox>
@@ -50,7 +54,7 @@ import { PortManager } from "../../class/PortManager";
 import { SandBox } from "../../class/SandBox";
 import message from "../../utils/message";
 import TextBox from "../TextBox.vue";
-import { FolderOpened,Edit } from '@element-plus/icons-vue'
+import { FolderOpened,Edit,Delete,Refresh } from '@element-plus/icons-vue'
 const dir = "./scripts";
 
 const scirptInfo = ref({
@@ -71,6 +75,12 @@ function openScirptFile(){
 function openScriptFolder(){
   window.ipcRenderer.invoke("openFileExplorer",'scripts');
 }
+function refreshAndRestart(){
+  stop();
+  readFile().then(()=>{
+    exec();
+  })
+}
 /**
  * 刷新文件夹信息,刷新选中文本信息
  */
@@ -88,6 +98,7 @@ function getFiles() {
       options.value = files.map((fileName: string) => {
         return { value: fileName, label: fileName };
       });
+      // scirptInfo.value.name = options.value[0].value;
     })
     .catch(() => {
       message.error("路径打开失败");
@@ -97,8 +108,8 @@ function getFiles() {
  * 读取文件
  */
 function readFile() {
-  if (!scirptInfo.value.name) return;
-  window.ipcRenderer
+  if (!scirptInfo.value.name) return Promise.reject();
+  return window.ipcRenderer
     .invoke("readFile", `${dir}/${scirptInfo.value.name}`)
     .then((data) => {
       scirptInfo.value.contentSplited = data.split(/\r?\n/);
