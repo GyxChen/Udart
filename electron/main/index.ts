@@ -262,6 +262,8 @@ ipcMain.handle('openFileExplorer',async (e,p)=>{
   let appPath = app.getAppPath();
   if(appPath.includes('app.asar')){
     appPath = path.join(appPath,"../../")
+  }else{
+    appPath += "/";
   }
   // const appPath = app.getAppPath().split("\\").slice(0,-2).join('\\');
   shell.openPath(`${appPath}${p}`);
@@ -274,7 +276,7 @@ ipcMain.handle('openScriptFile',async (e,p)=>{
   if(appPath.includes('app.asar')){
     appPath = path.join(appPath,"../../")
   }else{
-    appPath = appPath + "/";
+    appPath += "/"
   }
   return shell.openExternal(`${appPath}${p}`)
 })
