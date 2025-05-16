@@ -37,7 +37,7 @@ export const useUdartStore = defineStore('udart', {
       this.logs.push({
         raw: message.data,
         msg: udartTools.parse(message.data, message.exchangeType) || '',
-        time: getFormatTime(),
+        time: udartTools.getFormatTime(),
         timestamp: Date.now(),
         from: message.from,
         type: message.exchangeType
@@ -45,23 +45,7 @@ export const useUdartStore = defineStore('udart', {
     }
   },
 })
-/**
- * 获得时间,返回格式为:YYYY-MM-DD-SS.XXX
- * @returns 
- */
-function getFormatTime() {
-  const now = new Date();
 
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  const hours = String(now.getHours()).padStart(2, '0');
-  const minutes = String(now.getMinutes()).padStart(2, '0');
-  const seconds = String(now.getSeconds()).padStart(2, '0');
-  const milliseconds = String(now.getMilliseconds()).padStart(3, '0');
-
-  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}.${milliseconds}`;
-}
 export {
 
 }

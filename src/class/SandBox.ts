@@ -52,7 +52,7 @@ class SandBox{
         this.config?.portManager.updateBaud(baud);
       },
       setTerminalDataType: this.config.portManager.setTerminalDataType,
-      setReceiveInterceptor:this.config.portManager.SetrReceiveInterceptor,
+      setReceiveInterceptor:(fn)=>this.config?.portManager.SetrReceiveInterceptor(safeCall(fn)),
       str2ab:udartTools.str2ab,
       ab2str:udartTools.ab2str,
       ab2HexArr:udartTools.ab2HexArr,

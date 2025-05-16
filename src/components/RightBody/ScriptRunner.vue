@@ -55,6 +55,7 @@ import { SandBox } from "../../class/SandBox";
 import message from "../../utils/message";
 import TextBox from "../TextBox.vue";
 import { FolderOpened,Edit,Delete,Refresh } from '@element-plus/icons-vue'
+import udartTools from "../../utils/udartTools";
 const dir = "./scripts";
 
 const scirptInfo = ref({
@@ -122,7 +123,19 @@ function readFile() {
 
 async function exec() {
   sandBox.value = new SandBox({
-    Log: (...args: any) => logs.value.push(args.join(",")),
+    Log: (...args: any) => {
+      const values:any[] = args.map((arg:any)=>{
+        const type = Object.prototype.toString.call(arg);
+        if(type == '[object Error]') return arg;
+        if(type == '[object Object]') return JSON.stringify(arg);
+        if(!arg) return 'undefined';
+        if(arg == null) return 'null';
+        return arg;
+      })
+      values.unshift("###"+udartTools.getFormatTime(true));
+      values.push("");
+      logs.value.push(...values);
+    },
     portManager: PortManager.getInstance(),
   });
 
